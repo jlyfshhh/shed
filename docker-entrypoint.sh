@@ -32,7 +32,12 @@ if ! probe="$(mktemp /data/.shed-write-test.XXXXXX 2>/dev/null)"; then
 fi
 rm -f "$probe"
 
+# A fresh secret per start for the internal notification scheduler below. It
+# never leaves the container, so nothing on the network can trigger a send.
+notify_token="$(node -e "process.stdout.write(require('crypto').randomBytes(24).toString('hex'))")"
+
 {
+  printf 'SHED_NOTIFY_TOKEN=%s\n' "$notify_token"
   printf 'SHED_TIME_ZONE=%s\n' "${SHED_TIME_ZONE:-America/New_York}"
   printf 'SHED_AUTH_REQUIRED=%s\n' "${SHED_AUTH_REQUIRED:-true}"
   printf 'SHED_TRUSTED_PROXY_IP_HEADER=%s\n' "${SHED_TRUSTED_PROXY_IP_HEADER:-}"
@@ -48,6 +53,26 @@ chmod 0600 "$runtime_env"
 # deployed worker; this process-env flag is what the local dev runtime actually
 # reads (wrangler getBooleanEnvironmentVariableFactory, defaultValue: true).
 export X_LOCAL_OBSERVABILITY=false
+
+# Phone notifications (Settings → Phone notifications) need something to wake
+# Shed up when nobody has the app open. Every five minutes this asks Shed
+# whether a morning summary or evening reminder is due; Shed itself decides,
+# remembers what it already sent today, and does nothing while the feature is
+# switched off. Set SHED_NOTIFICATIONS=off to stop the loop entirely.
+if [ "${SHED_NOTIFICATIONS:-on}" != "off" ]; then
+  (
+    sleep 45
+    while :; do
+      SHED_NOTIFY_TOKEN="$notify_token" node -e "
+        fetch('http://127.0.0.1:' + (process.env.PORT || 3000) + '/api/notifications/tick', {
+          method: 'POST', headers: { 'X-Shed-Notify-Token': process.env.SHED_NOTIFY_TOKEN },
+        }).then(async (r) => { if (!r.ok) console.error('Shed notifications:', r.status, await r.text()); })
+          .catch(() => {});
+      " || true
+      sleep 300
+    done
+  ) &
+fi
 
 exec ./node_modules/.bin/wrangler dev \
   --config dist/server/wrangler.json \

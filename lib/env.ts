@@ -1,5 +1,6 @@
 import { env } from "cloudflare:workers";
 import { configuredBinding } from "@/lib/config-secrets";
+import { DEFAULT_TIME_ZONE } from "@/lib/date";
 
 export function binding(name: string): string | undefined {
   const value = (env as unknown as Record<string, unknown>)[name];
@@ -25,4 +26,9 @@ export async function sharedSecretIsAuthorized(
     difference |= leftBytes[index] ^ (rightBytes[index] ?? 0);
   }
   return difference === 0;
+}
+
+/** The household's time zone, the same one task materialization uses. */
+export function shedTimeZone(): string {
+  return binding("SHED_TIME_ZONE") ?? DEFAULT_TIME_ZONE;
 }
