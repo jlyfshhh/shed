@@ -178,6 +178,16 @@ The Head Keeper can open **More → Share today’s care** to make a 1080×1350 
 
 Use **Share PNG** on a phone to open the system share sheet, or **Download PNG** anywhere to save the image. Image generation happens in your browser; Shed does not upload the card or add telemetry.
 
+### Get care notifications on your phone
+
+The Head Keeper can open **More → Phone notifications** to have Shed send a summary of the day’s care each morning (8 AM by default) and, if anything is still undone, a reminder in the evening (7 PM by default). Pick either time, or turn the evening reminder off, on the same card.
+
+1. Install the free **ntfy** app on each keeper’s phone.
+2. Scan the code on the card, which subscribes the phone to your household’s private topic.
+3. Switch on **Send care notifications** and tap **Send a test**.
+
+Messages go through the public ntfy.sh server unless you enter your own ntfy server under **Advanced**. The topic name is random, but anyone who knows it can read the messages, so treat it like a password; **New private topic** replaces it. Times follow `SHED_TIME_ZONE`. Shed checks every five minutes inside its container; set `SHED_NOTIFICATIONS=off` in `.env` to stop that check entirely.
+
 ## 6. Back up and restore
 
 Your live data is stored in SQLite on your own server. For an easy portable copy, use **More → Your data, always portable** to download JSON or CSV.

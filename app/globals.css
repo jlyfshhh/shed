@@ -954,3 +954,21 @@ button.primary:disabled { opacity: .6; cursor: wait; }
 .week-tasks li.skipped { background: var(--surface-sunken); }
 .week-tasks li.skipped .week-animal, .week-tasks li.skipped .week-title { opacity: .6; }
 .week-day.skipped-only { border-style: dashed; }
+
+/* Settings → Phone notifications */
+.notify-panel { margin-top: 6px; display: grid; gap: 16px; }
+.notify-toggle { display: flex; gap: 11px; align-items: start; border: 1px solid var(--line); border-radius: 13px; padding: 13px 15px; cursor: pointer; }
+.notify-toggle input { margin-top: 3px; accent-color: var(--moss); }
+.notify-toggle b { display: block; font-size: 14px; }
+.notify-toggle small { color: var(--muted); font-size: 12px; }
+.notify-subscribe { display: flex; gap: 18px; align-items: center; }
+.notify-subscribe svg { flex: 0 0 auto; border-radius: 10px; background: #fff; }
+.notify-subscribe ol { margin: 0; padding-left: 18px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+.notify-subscribe code { font-size: 12px; word-break: break-all; }
+.notify-times { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.notify-advanced summary { cursor: pointer; font-size: 13px; font-weight: 800; color: var(--muted); }
+.notify-advanced p { color: var(--muted); font-size: 12px; line-height: 1.6; }
+.notify-advanced button, .notify-panel .export-actions button { border: 1px solid var(--accent-line); background: var(--accent-soft); border-radius: 999px; padding: 10px 13px; color: var(--accent-ink); font-size: 12px; font-weight: 800; cursor: pointer; }
+.notify-server { display: flex; gap: 10px; align-items: end; margin-bottom: 10px; }
+.notify-server .field { flex: 1; }
+@media (max-width: 800px) { .notify-subscribe { flex-direction: column; align-items: start; } .notify-times { grid-template-columns: 1fr; } }

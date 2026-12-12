@@ -90,6 +90,7 @@ either can still work independently and each keeps its own portable data.
 ## What's inside
 
 - **Shared daily care list** across everyone's phones, with a one-day carryover so nothing slips.
+- **Phone notifications** — an opt-in morning summary of today’s care (and anything overdue) plus an evening reminder if something is still undone, through the free ntfy app. Works on a plain-HTTP home network with no account.
 - **Household accounts** — a Head Keeper who manages everything, and completion-only Keepers who view Shed and mark scheduled care done from their own phones. Every completed task is credited to the person who did it, with a per-member contribution report.
 - **Full record management** — add and edit animals (with morph, sex, scientific name, enclosure, source, and notes), enclosures, care plans, husbandry notes, equipment, weights, and feeder inventory, all from the app.
 - **Private-by-default sharing** — the Head Keeper can make a 1080×1350 PNG of today’s care for Instagram or messages. Animal names are opt-in; keeper identities, codes, rewards, notes, network addresses, IDs, and history are never included.

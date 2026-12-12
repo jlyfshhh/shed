@@ -6,6 +6,7 @@ import ShareStatusCard from "./share-status-card";
 import { AnimalQuickLog } from "./quick-log";
 import { collectOtherCare, collectQuickLogTasks, type CareMenuItem } from "@/lib/quick-log";
 import { EnclosureQrSheet } from "./qr-sheet";
+import { NotificationsPanel } from "./notifications-panel";
 import { AnimalProfile, BulkFeederIntake, FeederForecast, GettingStartedGuide, ManageConsole, RecoverAccessGate, RestorePanel, SetupGate, type FeederForecastData, type ResourceKey, type SetupSummary } from "./manage";
 import { animalPhotoUrl } from "./animal-photo";
 import { animalFacts, speciesGlyph } from "@/lib/animal-traits";
@@ -1492,6 +1493,15 @@ export default function HusbandryApp() {
                 <article className="settings-card support-card"><span className="settings-icon">♥</span><h2>Support Animal Room</h2><p>Shed stays free, open-source, and local-first. Tips help cover test sensors, Raspberry Pi hardware, the domain, and compatibility work.</p><div className="export-actions"><a href="https://ko-fi.com/jlyfshhh" target="_blank" rel="noreferrer">Support on Ko-fi</a><a href="https://instagram.com/thebioactivekeeper" target="_blank" rel="noreferrer">See the real animal room</a></div></article>
               )}
             </div>
+
+            {can("household.manage") && (
+              <article className="settings-card wide">
+                <span className="settings-icon">♪</span>
+                <h2>Phone notifications</h2>
+                <p>Know what care is due without opening Shed. Works on a plain home network, no account needed.</p>
+                <NotificationsPanel toast={notify} />
+              </article>
+            )}
 
             {can("records.manage") && (
               <article className="settings-card wide">

@@ -70,6 +70,9 @@ const PROTECTED_ROUTES: RoutePolicy[] = [
   { file: "app/api/care/streak/route.ts", method: "GET", capabilities: ["care.read"] },
   { file: "app/api/dashboard/route.ts", method: "GET", capabilities: ["care.read"] },
   { file: "app/api/export/route.ts", method: "GET", capabilities: ["records.export"] },
+  { file: "app/api/notifications/route.ts", method: "GET", capabilities: ["household.manage"] },
+  { file: "app/api/notifications/route.ts", method: "POST", capabilities: ["household.manage"] },
+  { file: "app/api/notifications/test/route.ts", method: "POST", capabilities: ["household.manage"] },
   { file: "app/api/feeders/bulk/route.ts", method: "POST", capabilities: ["feeders.manage"] },
   { file: "app/api/feeders/forecast/route.ts", method: "GET", capabilities: ["care.read"] },
   { file: "app/api/feeders/order/route.ts", method: "POST", capabilities: ["feeders.manage"] },
@@ -111,6 +114,8 @@ const TOKEN_OR_SESSION_ROUTES = [
   "app/api/auth/session/route.ts",
   "app/api/display/route.ts",
   "app/api/health/route.ts",
+  // Shared-secret only: the container's own scheduler loop, never a browser.
+  "app/api/notifications/tick/route.ts",
 ];
 
 function methodBody(source: string, method: RoutePolicy["method"]): string {
