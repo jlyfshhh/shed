@@ -1,4 +1,5 @@
 import { ensureDatabase } from "@/db/runtime";
+import { CAUGHT_UP_TASKS_SQL, caughtUpBounds, caughtUpOn } from "@/lib/caught-up-tasks";
 import { CARE_SCHEDULE_JOIN_SQL, TASK_IS_CURRENT_SQL, TASK_IS_OVERDUE_SQL } from "@/lib/care-window";
 import { internalErrorResponse } from "@/lib/api-errors";
 import { dateInTimeZone } from "@/lib/date";
@@ -51,6 +52,9 @@ export async function GET(request: Request) {
     const tasksResult = await db.prepare("SELECT t.id, t.schedule_id AS scheduleId, t.animal_id AS animalId, a.name AS animalName, a.species, t.task_type AS taskType, t.title, t.details, t.due_date AS dueDate, t.skipped_at AS skippedAt, t.skip_reason AS skipReason, t.missed_at AS missedAt, t.missed_by_name AS missedBy, e.outcome AS outcome, COALESCE(s.grace_days, 0) AS graceDays, CASE WHEN e.id IS NULL THEN 0 ELSE 1 END AS complete, e.id AS completionEventId, e.completed_by_member_id AS completedByMemberId, COALESCE(e.completed_by_name, e.actor_role) AS completedBy FROM care_tasks t JOIN animals a ON a.id=t.animal_id " + CARE_SCHEDULE_JOIN_SQL + " LEFT JOIN husbandry_events e ON e.task_id=t.id AND e.due_date=t.due_date AND e.voided_at IS NULL WHERE a.active = 1 AND a.brumating = 0 AND " + TASK_IS_CURRENT_SQL + " ORDER BY complete, t.due_date, a.name, t.title").bind(today, today).all<DashboardTask>();
     // Leftovers from earlier days that were never completed and not marked missed.
     const overdueResult = await db.prepare("SELECT t.id, t.schedule_id AS scheduleId, t.animal_id AS animalId, a.name AS animalName, a.species, t.task_type AS taskType, t.title, t.details, t.due_date AS dueDate, COALESCE(s.grace_days, 0) AS graceDays, 0 AS complete, NULL AS completionEventId, NULL AS completedByMemberId, NULL AS completedBy FROM care_tasks t JOIN animals a ON a.id=t.animal_id " + CARE_SCHEDULE_JOIN_SQL + " LEFT JOIN husbandry_events e ON e.task_id=t.id AND e.due_date=t.due_date AND e.voided_at IS NULL WHERE a.active = 1 AND a.brumating = 0 AND " + TASK_IS_OVERDUE_SQL + " AND t.due_date >= ? AND e.id IS NULL AND t.missed_at IS NULL AND t.skipped_at IS NULL ORDER BY t.due_date DESC, a.name, t.title").bind(today, overdueSince).all<DashboardTask>();
+    // Overdue tasks finished today. They belong to neither list above, so
+    // without this the day's work on a backlog reads as nothing completed.
+    const caughtUpResult = await db.prepare(CAUGHT_UP_TASKS_SQL).bind(today, ...caughtUpBounds(today)).all<DashboardTask & { occurredAt: string }>();
     // The animal's whole active routine, so the enclosure-QR quick-log can offer
     // care that is not due today — logged early (before a trip) or out of cycle.
     // Expanded per covered active animal here (grouped plans cover several), the
@@ -119,6 +123,7 @@ export async function GET(request: Request) {
       viewer: member ? { id: member.id, displayName: member.displayName, role: member.role, earningEnabled, balanceCents: viewerBalanceCents } : null,
       tasks: todayTasks.map(enrichTask),
       overdue: overdueResult.results.map(enrichTask),
+      caughtUp: caughtUpOn(caughtUpResult.results, today).map(enrichTask),
       missed: missedResult.results.map(enrichTask),
       careMenu,
       animals: animalsResult.results,
