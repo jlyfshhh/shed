@@ -109,6 +109,8 @@ type DashboardData = {
   viewer: Viewer | null;
   tasks: Task[];
   overdue: Task[];
+  /** Overdue tasks from earlier days whose care happened today. */
+  caughtUp: Task[];
   missed: Task[];
   careMenu: CareMenuItem[];
   animals: Animal[];
@@ -1025,6 +1027,9 @@ export default function HusbandryApp() {
   const missed = data?.missed ?? [];
   const pending = accountable.filter((task) => !task.complete && !task.missedAt);
   const completed = accountable.filter((task) => task.complete);
+  // Overdue work finished today counts as completed today, but stays out of the
+  // progress bar, which measures only what today's own list asked for.
+  const completedToday = [...completed, ...(data?.caughtUp ?? [])];
   const overdue = data?.overdue ?? [];
   // When every scheduled item was intentionally skipped, the day is settled:
   // showing 0% made an empty to-do list look unfinished. The separate skipped
@@ -1271,13 +1276,13 @@ export default function HusbandryApp() {
               {!pending.length && <div className="empty-card"><span>✓</span><h3>That’s everything</h3><p>There are no remaining scheduled tasks today.</p></div>}
             </div>
 
-            <div className="section-title compact"><h2>Completed today</h2><span>{completed.length}</span></div>
+            <div className="section-title compact"><h2>Completed today</h2><span>{completedToday.length}</span></div>
             <div className="completed-list">
-              {completed.map((task) => (
+              {completedToday.map((task) => (
                 <div key={task.id}>
                   <span>✓</span>
                   <b>{task.animalName}</b>
-                  <p>{task.title}{task.outcome === "refused" ? " · refused" : ""}{task.completedBy ? ` · ${task.completedBy}` : ""}</p>
+                  <p>{task.title}{data && taskLastDay(task.dueDate, task.graceDays ?? 0) < data.date ? ` · due ${shortDate(task.dueDate)}` : ""}{task.outcome === "refused" ? " · refused" : ""}{task.completedBy ? ` · ${task.completedBy}` : ""}</p>
                   {can("care.correct") && (
                     <span className="completion-correction-actions">
                       {authRequired && (
